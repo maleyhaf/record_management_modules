@@ -1,0 +1,24 @@
+
+CFLAGS	= -g -Iinclude
+LDLIBS	=
+LIB_R	= libLockRegion.dylib
+LIB_F	= libLockFile.dylib
+
+EXE		= recordManager
+OBJS	= rm-main.o rm-lockwrapper.o rm-db.o
+
+$(EXE): $(OBJS) lib/$(LIB_R) lib/$(LIB_F)
+	$(CC) $(CFLAGS) -Llib -rdynamic -o $(EXE) $(OBJS) $(LDLIBS)
+
+lib/$(LIB_R):
+	cd srcLockRegion ; make -f Makefile.Darwin $(LIB_R)
+
+lib/$(LIB_F):
+	cd srcLockFile ; make -f Makefile.Darwin $(LIB_F)
+
+clean:
+	- rm -f $(EXE)
+	- rm -f $(OBJS)
+	cd srcLockRegion ; make -f Makefile.Darwin clean
+	cd srcLockFile ; make -f Makefile.Darwin clean
+
